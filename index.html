@@ -13,6 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400;1,500&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="tuny-runner.css" />
 </head>
 
 <body>
@@ -65,14 +66,78 @@
 
     <!-- Main Hero & Diagonal Cascade Section -->
     <section class="hero">
-      <!-- Left Hero Title -->
+      <!-- Left Column: Brand Header (Top) + TUNY Runner Mini-Game (Bottom) -->
       <div class="hero-copy">
-        <p class="kicker" id="heroKicker">UI/UX DESIGN · BRAND & GRAPHIC DESIGN</p>
-        <div class="title-lockup">
-          <img src="assets/Logo.svg" alt="Arrow">
-          <h1>TUNY</h1>
+        <div class="hero-brand-header">
+          <p class="kicker" id="heroKicker">UI/UX DESIGN · BRAND & GRAPHIC DESIGN</p>
+          <div class="title-lockup">
+            <img src="assets/Logo.svg" alt="TUNY Logo">
+            <h1>TUNY</h1>
+          </div>
+          <p class="portfolio-word">portfolio</p>
         </div>
-        <p class="portfolio-word">portfolio</p>
+
+        <section class="tuny-runner-area" aria-label="TUNY Runner mini-game">
+          <div class="tuny-runner-card" id="tunyRunnerCard" tabindex="0" role="application"
+            aria-label="TUNY Runner endless runner game. Press Space, Arrow Up, click or tap to jump.">
+            <div class="tuny-runner-hud">
+              <div class="tuny-runner-title">
+                <span class="tuny-runner-dot" aria-hidden="true"></span>
+                <span>TUNY RUNNER</span>
+              </div>
+              <div class="tuny-runner-scores" aria-live="polite">
+                <span class="tuny-runner-hi" id="tunyRunnerHi" hidden>HI <strong id="tunyRunnerHiValue">0000</strong></span>
+                <span class="tuny-runner-score" id="tunyRunnerScore">0000</span>
+              </div>
+            </div>
+
+            <div class="tuny-runner-stage" id="tunyRunnerStage">
+              <canvas class="tuny-runner-canvas" id="tunyRunnerCanvas"></canvas>
+
+              <!-- Ready / Idle Overlay -->
+              <div class="tuny-runner-overlay is-visible" id="tunyRunnerReadyOverlay">
+                <div class="tuny-runner-prompt-pill">
+                  <span>Press</span>
+                  <kbd class="tuny-runner-key">Space</kbd>
+                  <span>or Tap to Play</span>
+                </div>
+              </div>
+
+              <!-- Paused Overlay -->
+              <div class="tuny-runner-overlay" id="tunyRunnerPauseOverlay" aria-hidden="true">
+                <div class="tuny-runner-state-card">
+                  <span class="tuny-runner-state-label">PAUSED</span>
+                  <span class="tuny-runner-subhint">Press Space or Tap to resume</span>
+                </div>
+              </div>
+
+              <!-- Game Over Overlay -->
+              <div class="tuny-runner-overlay" id="tunyRunnerGameOverOverlay" aria-hidden="true">
+                <div class="tuny-runner-state-card tuny-runner-gameover-card">
+                  <span class="tuny-runner-gameover-label">GAME OVER</span>
+                  <p class="tuny-runner-final-score">Score <strong id="tunyRunnerFinalScore">0000</strong></p>
+                  <button type="button" class="tuny-runner-restart-btn" id="tunyRunnerRestartBtn">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                      <path d="M3 3v5h5" />
+                    </svg>
+                    <span>Restart</span>
+                  </button>
+                  <span class="tuny-runner-subhint">Space / ↑ / Tap</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="tuny-runner-footer">
+              <span class="tuny-runner-controls-hint">
+                <span class="tuny-hint-desktop">Space / ↑ / Click to Jump</span>
+                <span class="tuny-hint-touch">Tap to Jump</span>
+              </span>
+              <span class="tuny-runner-status-badge" id="tunyRunnerStatus">READY</span>
+            </div>
+          </div>
+        </section>
       </div>
 
       <!-- Class 2: Container containing Center Showcase & Right Detail Panel (About Me) -->
@@ -519,6 +584,7 @@
   <!-- ==================== END PROJECT DETAIL POPUP MODAL ==================== -->
 
   <script src="script.js"></script>
+  <script src="tuny-runner.js"></script>
 </body>
 
 </html>

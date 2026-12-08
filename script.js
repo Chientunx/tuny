@@ -319,7 +319,7 @@ filterButtons.forEach(button => {
     filterButtons.forEach(b => b.classList.toggle("active", b === button));
     activeFilter = button.dataset.filter;
     currentIndex = 0;
-    
+
     // Hide/show cards based on filter
     allCards.forEach(card => {
       const tags = (card.dataset.tags || "").split(" ");
@@ -422,7 +422,7 @@ if (viewport) {
       isActuallyDragging = true;
       try {
         viewport.setPointerCapture(e.pointerId);
-      } catch (err) {}
+      } catch (err) { }
       document.body.classList.add("is-carousel-dragging");
     }
 
@@ -453,7 +453,7 @@ if (viewport) {
     if (e && viewport.hasPointerCapture && viewport.hasPointerCapture(e.pointerId)) {
       try {
         viewport.releasePointerCapture(e.pointerId);
-      } catch (err) {}
+      } catch (err) { }
     }
 
     const cards = getFilteredCards();
@@ -906,17 +906,17 @@ function renderModalProject(index) {
           <div class="showcase-card">
             <div class="modal-gallery-grid-2">
               ${rawList.map((item, idx) => {
-                const imgUrl = typeof item === "string" ? item : (item.image || item.url || "");
-                const isVideo = imgUrl.endsWith('.mp4') || imgUrl.endsWith('.webm');
-                return `
+        const imgUrl = typeof item === "string" ? item : (item.image || item.url || "");
+        const isVideo = imgUrl.endsWith('.mp4') || imgUrl.endsWith('.webm');
+        return `
                   <div class="modal-gallery-item">
-                    ${isVideo 
-                      ? `<video src="${imgUrl}" autoplay loop muted playsinline preload="metadata"></video>`
-                      : `<img src="${imgUrl}" alt="${project.title} - ${idx + 1}" loading="lazy" decoding="async">`
-                    }
+                    ${isVideo
+            ? `<video src="${imgUrl}" autoplay loop muted playsinline preload="metadata"></video>`
+            : `<img src="${imgUrl}" alt="${project.title} - ${idx + 1}" loading="lazy" decoding="async">`
+          }
                   </div>
                 `;
-              }).join("")}
+      }).join("")}
             </div>
           </div>
           <p class="showcase-caption">01 / Graphic Design & Social Media Collection (${rawList.length} items)</p>

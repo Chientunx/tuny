@@ -1,0 +1,649 @@
+/* ==========================================================================
+   TUNY PORTFOLIO — LEFT COLUMN SPLIT & TUNY RUNNER MINI-GAME STYLES
+   Scoped styles for the updated left column (Brand Header + Game Area)
+   and the TUNY Runner mini-game. Zero side-effects on existing portfolio UI.
+   ========================================================================== */
+
+/* 1. Left Column Vertical Split (Desktop & Tablet >= 769px) */
+.hero-copy {
+  align-self: stretch;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: clamp(14px, 2.6vh, 28px);
+  padding: clamp(8px, 2vh, 22px) 12px clamp(6px, 1.2vh, 14px) 0;
+}
+
+/* Brand Header (Top ~30-40% of left column) */
+.hero-brand-header {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.hero-brand-header .kicker {
+  margin: 0 0 clamp(8px, 1.3vh, 14px);
+  font-size: clamp(10px, 0.85vw, 12.5px);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: #6d625d;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.hero-brand-header .title-lockup {
+  gap: clamp(10px, 1vw, 14px);
+}
+
+.hero-brand-header .title-lockup img {
+  height: clamp(44px, 4.4vw, 66px);
+}
+
+.hero-brand-header h1 {
+  font-size: clamp(48px, 4.8vw, 78px);
+  line-height: 0.94;
+}
+
+.hero-brand-header .portfolio-word {
+  margin: -2px 0 0 clamp(32px, 3.6vw, 64px);
+  font-size: clamp(50px, 5.2vw, 84px);
+  line-height: 0.92;
+  -webkit-text-stroke: 1px var(--muted);
+}
+
+/* Game Area (Bottom ~60-70% of left column) */
+.tuny-runner-area {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+/* Main Game Card — harmonized with .about-card & .project-card */
+.tuny-runner-card {
+  width: 100%;
+  height: 100%;
+  max-height: clamp(220px, 48vh, 360px);
+  min-height: 175px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px 11px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 18px 42px -14px rgba(35, 55, 95, 0.12),
+    0 4px 14px -4px rgba(35, 55, 95, 0.05);
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.tuny-runner-card:hover {
+  border-color: rgba(63, 114, 255, 0.24);
+  box-shadow:
+    0 22px 48px -14px rgba(35, 55, 95, 0.16),
+    0 6px 18px -4px rgba(63, 114, 255, 0.08);
+}
+
+.tuny-runner-card:focus-visible {
+  border-color: rgba(63, 114, 255, 0.55);
+  box-shadow:
+    0 0 0 3px rgba(63, 114, 255, 0.16),
+    0 18px 42px -14px rgba(35, 55, 95, 0.14);
+}
+
+/* HUD Header */
+.tuny-runner-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 0 2px;
+}
+
+.tuny-runner-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 700 10.5px/1 var(--font-main);
+  letter-spacing: 0.12em;
+  color: #1e1917;
+  text-transform: uppercase;
+}
+
+.tuny-runner-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 3px rgba(63, 114, 255, 0.16);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tuny-runner-card[data-state="playing"] .tuny-runner-dot {
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+}
+
+.tuny-runner-card[data-state="gameover"] .tuny-runner-dot {
+  background: #e85d3f;
+  box-shadow: 0 0 0 3px rgba(232, 93, 63, 0.2);
+}
+
+.tuny-runner-card[data-state="paused"] .tuny-runner-dot {
+  background: #94a3b8;
+  box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.2);
+}
+
+.tuny-runner-scores {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tuny-runner-hi {
+  font: 600 11px/1 var(--font-main);
+  letter-spacing: 0.06em;
+  color: #8c817b;
+}
+
+.tuny-runner-hi strong {
+  font-weight: 700;
+  color: #5d5551;
+}
+
+.tuny-runner-score {
+  font: 700 13.5px/1 var(--font-main);
+  letter-spacing: 0.08em;
+  color: #1e1917;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #f0f4fc;
+  border: 1px solid rgba(63, 114, 255, 0.14);
+  transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.tuny-runner-score.is-milestone {
+  background: var(--blue);
+  color: #ffffff;
+  transform: scale(1.06);
+}
+
+/* Playable Canvas Stage */
+.tuny-runner-stage {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 112px;
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  background: linear-gradient(180deg, rgba(237, 242, 252, 0.62) 0%, rgba(250, 252, 255, 0.96) 100%);
+  border: 1px solid rgba(35, 55, 95, 0.08);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tuny-runner-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Overlays (Ready, Paused, Game Over) */
+.tuny-runner-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.tuny-runner-overlay.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Keep Ready pill slightly above the ground so the character stays unobstructed */
+#tunyRunnerReadyOverlay {
+  align-items: flex-start;
+  padding-top: clamp(14px, 16%, 34px);
+}
+
+.tuny-runner-prompt-pill {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(63, 114, 255, 0.18);
+  box-shadow: 0 6px 18px -6px rgba(35, 55, 95, 0.14);
+  font: 600 11px/1.2 var(--font-main);
+  color: #2b2725;
+  letter-spacing: 0.01em;
+}
+
+.tuny-runner-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #1e1917;
+  color: #ffffff;
+  font: 700 9.5px/1.1 var(--font-main);
+  letter-spacing: 0.04em;
+}
+
+.tuny-runner-state-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(35, 55, 95, 0.1);
+  box-shadow: 0 12px 28px -8px rgba(35, 55, 95, 0.18);
+  text-align: center;
+  pointer-events: auto;
+}
+
+.tuny-runner-gameover-card {
+  gap: 6px;
+  padding: 13px 20px 11px;
+}
+
+.tuny-runner-state-label,
+.tuny-runner-gameover-label {
+  font: 800 11px/1 var(--font-main);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #1e1917;
+}
+
+.tuny-runner-gameover-label {
+  color: #d94c32;
+}
+
+.tuny-runner-final-score {
+  margin: 0;
+  font: 500 12px/1.2 var(--font-main);
+  color: #6d625d;
+  font-variant-numeric: tabular-nums;
+}
+
+.tuny-runner-final-score strong {
+  font-weight: 700;
+  color: #1e1917;
+  font-size: 14px;
+  margin-left: 3px;
+}
+
+.tuny-runner-restart-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 2px;
+  padding: 7px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #1e1917;
+  color: #ffffff;
+  font: 600 11.5px/1 var(--font-main);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 6px 16px -4px rgba(30, 25, 23, 0.28);
+  transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.tuny-runner-restart-btn:hover {
+  background: var(--blue);
+  box-shadow: 0 8px 18px -4px rgba(63, 114, 255, 0.42);
+  transform: translateY(-1px);
+}
+
+.tuny-runner-restart-btn:active {
+  transform: translateY(0);
+}
+
+.tuny-runner-subhint {
+  font: 500 10px/1.2 var(--font-main);
+  color: #8c817b;
+  letter-spacing: 0.02em;
+}
+
+/* Footer Hints Strip */
+.tuny-runner-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 0 2px;
+}
+
+.tuny-runner-controls-hint {
+  font: 500 10.5px/1.2 var(--font-main);
+  color: #7c726d;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tuny-hint-touch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .tuny-hint-desktop {
+    display: none;
+  }
+
+  .tuny-hint-touch {
+    display: inline;
+  }
+}
+
+.tuny-runner-status-badge {
+  font: 700 9px/1 var(--font-main);
+  letter-spacing: 0.1em;
+  color: var(--blue);
+  background: #edf2fc;
+  padding: 4px 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+
+.tuny-runner-card[data-state="playing"] .tuny-runner-status-badge {
+  color: #15803d;
+  background: rgba(34, 197, 94, 0.12);
+}
+
+.tuny-runner-card[data-state="gameover"] .tuny-runner-status-badge {
+  color: #c2410c;
+  background: rgba(232, 93, 63, 0.12);
+}
+
+.tuny-runner-card[data-state="paused"] .tuny-runner-status-badge {
+  color: #475569;
+  background: rgba(148, 163, 184, 0.18);
+}
+
+/* ==========================================================================
+   RESPONSIVE ADAPTATIONS FOR LEFT COLUMN & TUNY RUNNER
+   ========================================================================== */
+
+/* Medium Desktop / Laptop (<= 1440px) */
+@media (max-width: 1440px) {
+  .hero-brand-header .title-lockup img {
+    height: clamp(40px, 4vw, 58px);
+  }
+
+  .hero-brand-header h1 {
+    font-size: clamp(44px, 4.4vw, 68px);
+  }
+
+  .hero-brand-header .portfolio-word {
+    font-size: clamp(46px, 4.8vw, 72px);
+    margin-left: clamp(28px, 3vw, 52px);
+  }
+}
+
+/* Compact Laptop / Tablet Landscape (<= 1150px) */
+@media (max-width: 1150px) {
+  .hero-copy {
+    flex: 0 0 clamp(250px, 24vw, 300px);
+    gap: 12px;
+    padding: 4px 8px 4px 0;
+  }
+
+  .hero-brand-header .kicker {
+    font-size: 9.5px;
+    margin-bottom: 8px;
+  }
+
+  .hero-brand-header .title-lockup img {
+    height: 38px;
+  }
+
+  .hero-brand-header h1 {
+    font-size: 44px;
+  }
+
+  .hero-brand-header .portfolio-word {
+    font-size: 46px;
+    margin-left: 24px;
+    -webkit-text-stroke-width: 1px;
+  }
+
+  .tuny-runner-card {
+    padding: 10px 11px 9px;
+    border-radius: 20px;
+    gap: 7px;
+  }
+
+  .tuny-runner-prompt-pill {
+    font-size: 10.5px;
+    padding: 5px 10px;
+  }
+
+  .tuny-runner-controls-hint {
+    font-size: 9.5px;
+  }
+}
+
+/* Tablet Portrait (769px - 991px) */
+@media (max-width: 991px) and (min-width: 769px) {
+  .hero-copy {
+    flex: 0 0 232px;
+    gap: 10px;
+    padding: 4px 6px 4px 0;
+  }
+
+  .hero-brand-header .kicker {
+    font-size: 8.5px;
+    margin-bottom: 6px;
+  }
+
+  .hero-brand-header .title-lockup img {
+    height: 32px;
+  }
+
+  .hero-brand-header h1 {
+    font-size: 36px;
+  }
+
+  .hero-brand-header .portfolio-word {
+    font-size: 38px;
+    margin-left: 16px;
+  }
+
+  .tuny-runner-card {
+    padding: 9px 10px 8px;
+    border-radius: 18px;
+    min-height: 165px;
+    max-height: 255px;
+  }
+
+  .tuny-runner-title {
+    font-size: 9.5px;
+  }
+
+  .tuny-runner-score {
+    font-size: 12px;
+    padding: 3px 7px;
+  }
+
+  .tuny-runner-prompt-pill {
+    font-size: 10px;
+    padding: 5px 9px;
+  }
+
+  .tuny-runner-gameover-card {
+    padding: 10px 14px 9px;
+  }
+}
+
+/* Short Height Desktop/Laptops (height <= 740px and desktop width) */
+@media (max-height: 740px) and (min-width: 769px) {
+  .hero-copy {
+    gap: 10px;
+    padding: 2px 10px 2px 0;
+  }
+
+  .hero-brand-header .kicker {
+    margin-bottom: 6px;
+    font-size: 10px;
+  }
+
+  .hero-brand-header .title-lockup img {
+    height: 36px;
+  }
+
+  .hero-brand-header h1 {
+    font-size: 40px;
+  }
+
+  .hero-brand-header .portfolio-word {
+    font-size: 42px;
+    margin-left: 24px;
+  }
+
+  .tuny-runner-card {
+    padding: 9px 12px 8px;
+    gap: 6px;
+    min-height: 155px;
+    max-height: 320px;
+  }
+
+  .tuny-runner-stage {
+    min-height: 102px;
+  }
+}
+
+/* Mobile & Small Tablet (<= 768px) */
+@media (max-width: 768px) {
+  .hero-copy {
+    align-self: stretch;
+    height: auto;
+    flex: none;
+    width: 100%;
+    padding: 0;
+    gap: 14px;
+  }
+
+  .hero-brand-header .kicker {
+    font-size: 9.5px;
+    margin-bottom: 6px;
+    white-space: normal;
+  }
+
+  .hero-brand-header .title-lockup img {
+    height: 38px;
+  }
+
+  .hero-brand-header h1 {
+    font-size: clamp(38px, 11vw, 52px);
+  }
+
+  .hero-brand-header .portfolio-word {
+    font-size: clamp(40px, 11.5vw, 54px);
+    margin: -2px 0 0 16px;
+    -webkit-text-stroke-width: 1.1px;
+  }
+
+  .tuny-runner-area {
+    flex: none;
+    width: 100%;
+  }
+
+  .tuny-runner-card {
+    height: 220px;
+    min-height: 210px;
+    max-height: 240px;
+    border-radius: 22px;
+    padding: 11px 12px 10px;
+  }
+
+  .tuny-runner-stage {
+    min-height: 132px;
+  }
+
+  .tuny-runner-controls-hint {
+    font-size: 10.5px;
+  }
+
+  .tuny-hint-desktop {
+    display: none;
+  }
+
+  .tuny-hint-touch {
+    display: inline;
+  }
+}
+
+/* Mobile Extra Small (<= 420px) */
+@media (max-width: 420px) {
+  .hero-brand-header .title-lockup img {
+    height: 32px;
+  }
+
+  .hero-brand-header h1 {
+    font-size: 36px;
+  }
+
+  .hero-brand-header .portfolio-word {
+    font-size: 38px;
+    margin-left: 12px;
+  }
+
+  .tuny-runner-card {
+    height: 206px;
+    min-height: 196px;
+    padding: 10px 10px 9px;
+    border-radius: 20px;
+  }
+
+  .tuny-runner-prompt-pill {
+    font-size: 10.5px;
+    padding: 5px 10px;
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .tuny-runner-card,
+  .tuny-runner-dot,
+  .tuny-runner-score,
+  .tuny-runner-overlay,
+  .tuny-runner-restart-btn {
+    transition: none !important;
+  }
+}
