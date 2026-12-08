@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400;1,500&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="tuny-runner.css" />
+  <link rel="stylesheet" href="tuny-dodge.css" />
 </head>
 
 <body>
@@ -66,7 +66,7 @@
 
     <!-- Main Hero & Diagonal Cascade Section -->
     <section class="hero">
-      <!-- Left Column: Brand Header (Top) + TUNY Runner Mini-Game (Bottom) -->
+      <!-- Left Column: Brand Header (Top) + TUNY DODGE Mini-Game (Bottom) -->
       <div class="hero-copy">
         <div class="hero-brand-header">
           <p class="kicker" id="heroKicker">UI/UX DESIGN · BRAND & GRAPHIC DESIGN</p>
@@ -77,64 +77,107 @@
           <p class="portfolio-word">portfolio</p>
         </div>
 
-        <section class="tuny-runner-area" aria-label="TUNY Runner mini-game">
-          <div class="tuny-runner-card" id="tunyRunnerCard" tabindex="0" role="application"
-            aria-label="TUNY Runner endless runner game. Press Space, Arrow Up, click or tap to jump.">
-            <div class="tuny-runner-hud">
-              <div class="tuny-runner-title">
-                <span class="tuny-runner-dot" aria-hidden="true"></span>
-                <span>TUNY RUNNER</span>
+        <section class="tuny-dodge-area" aria-label="TUNY DODGE mini-game">
+          <div class="tuny-dodge-card" id="tunyDodgeCard" tabindex="0" role="application"
+            aria-label="TUNY DODGE arcade game. Dodge black blocks and collect red items using Left/Right arrows, A/D, or holding left/right side.">
+            <div class="tuny-dodge-hud">
+              <div class="tuny-dodge-title-group">
+                <span class="tuny-dodge-dot" aria-hidden="true"></span>
+                <span class="tuny-dodge-title">TUNY DODGE</span>
+                <button type="button" class="tuny-dodge-pause-btn" id="tunyDodgePauseBtn"
+                  title="Pause / Resume (P)" aria-label="Pause game" hidden>
+                  <svg class="icon-pause" width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+                    <rect x="2" y="1.5" width="3" height="9" rx="0.8" />
+                    <rect x="7" y="1.5" width="3" height="9" rx="0.8" />
+                  </svg>
+                  <svg class="icon-play" width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+                    <polygon points="3,1.5 10.5,6 3,10.5" />
+                  </svg>
+                </button>
               </div>
-              <div class="tuny-runner-scores" aria-live="polite">
-                <span class="tuny-runner-hi" id="tunyRunnerHi" hidden>HI <strong id="tunyRunnerHiValue">0000</strong></span>
-                <span class="tuny-runner-score" id="tunyRunnerScore">0000</span>
+              <div class="tuny-dodge-scores" aria-live="polite">
+                <span class="tuny-dodge-best">BEST <strong id="tunyDodgeBest">0</strong></span>
+                <span class="tuny-dodge-score" id="tunyDodgeScore">0</span>
               </div>
             </div>
 
-            <div class="tuny-runner-stage" id="tunyRunnerStage">
-              <canvas class="tuny-runner-canvas" id="tunyRunnerCanvas"></canvas>
+            <div class="tuny-dodge-stage" id="tunyDodgeStage">
+              <canvas class="tuny-dodge-canvas" id="tunyDodgeCanvas"></canvas>
 
-              <!-- Ready / Idle Overlay -->
-              <div class="tuny-runner-overlay is-visible" id="tunyRunnerReadyOverlay">
-                <div class="tuny-runner-prompt-pill">
-                  <span>Press</span>
-                  <kbd class="tuny-runner-key">Space</kbd>
-                  <span>or Tap to Play</span>
+              <!-- Touch/Mouse side hold feedback -->
+              <div class="tuny-dodge-zone tuny-dodge-zone-left" id="tunyDodgeZoneLeft" aria-hidden="true">
+                <span>‹</span>
+              </div>
+              <div class="tuny-dodge-zone tuny-dodge-zone-right" id="tunyDodgeZoneRight" aria-hidden="true">
+                <span>›</span>
+              </div>
+
+              <!-- Ready / Start Overlay -->
+              <div class="tuny-dodge-overlay is-visible" id="tunyDodgeReadyOverlay">
+                <div class="tuny-dodge-start-box">
+                  <div class="tuny-dodge-legend">
+                    <span class="tuny-dodge-legend-item">
+                      <i class="tuny-swatch-dark" aria-hidden="true"></i>Dodge
+                    </span>
+                    <span class="tuny-dodge-legend-item">
+                      <i class="tuny-swatch-red" aria-hidden="true"></i>+10 pts
+                    </span>
+                  </div>
+                  <button type="button" class="tuny-dodge-primary-btn" id="tunyDodgeStartBtn">
+                    <span>Start</span>
+                  </button>
+                  <span class="tuny-dodge-subhint tuny-hint-desktop">← → / A D · Hold Left / Right</span>
+                  <span class="tuny-dodge-subhint tuny-hint-touch">Hold Left / Right to Move</span>
                 </div>
               </div>
 
               <!-- Paused Overlay -->
-              <div class="tuny-runner-overlay" id="tunyRunnerPauseOverlay" aria-hidden="true">
-                <div class="tuny-runner-state-card">
-                  <span class="tuny-runner-state-label">PAUSED</span>
-                  <span class="tuny-runner-subhint">Press Space or Tap to resume</span>
+              <div class="tuny-dodge-overlay" id="tunyDodgePauseOverlay" aria-hidden="true">
+                <div class="tuny-dodge-state-card">
+                  <span class="tuny-dodge-state-label">PAUSED</span>
+                  <button type="button" class="tuny-dodge-primary-btn" id="tunyDodgeResumeBtn">
+                    <span>Resume</span>
+                  </button>
+                  <span class="tuny-dodge-subhint">Press P or tap Resume</span>
                 </div>
               </div>
 
               <!-- Game Over Overlay -->
-              <div class="tuny-runner-overlay" id="tunyRunnerGameOverOverlay" aria-hidden="true">
-                <div class="tuny-runner-state-card tuny-runner-gameover-card">
-                  <span class="tuny-runner-gameover-label">GAME OVER</span>
-                  <p class="tuny-runner-final-score">Score <strong id="tunyRunnerFinalScore">0000</strong></p>
-                  <button type="button" class="tuny-runner-restart-btn" id="tunyRunnerRestartBtn">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+              <div class="tuny-dodge-overlay" id="tunyDodgeGameOverOverlay" aria-hidden="true">
+                <div class="tuny-dodge-state-card tuny-dodge-gameover-card">
+                  <div class="tuny-dodge-gameover-head">
+                    <span class="tuny-dodge-gameover-label">GAME OVER</span>
+                    <span class="tuny-dodge-new-best" id="tunyDodgeNewBest" hidden>NEW BEST</span>
+                  </div>
+                  <div class="tuny-dodge-stats-row">
+                    <div class="tuny-dodge-stat">
+                      <span>SCORE</span>
+                      <strong id="tunyDodgeFinalScore">0</strong>
+                    </div>
+                    <div class="tuny-dodge-stat-divider" aria-hidden="true"></div>
+                    <div class="tuny-dodge-stat">
+                      <span>BEST</span>
+                      <strong id="tunyDodgeFinalBest">0</strong>
+                    </div>
+                  </div>
+                  <button type="button" class="tuny-dodge-primary-btn" id="tunyDodgeRestartBtn">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
                       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
                       <path d="M3 3v5h5" />
                     </svg>
-                    <span>Restart</span>
+                    <span>Play Again</span>
                   </button>
-                  <span class="tuny-runner-subhint">Space / ↑ / Tap</span>
                 </div>
               </div>
             </div>
 
-            <div class="tuny-runner-footer">
-              <span class="tuny-runner-controls-hint">
-                <span class="tuny-hint-desktop">Space / ↑ / Click to Jump</span>
-                <span class="tuny-hint-touch">Tap to Jump</span>
+            <div class="tuny-dodge-footer">
+              <span class="tuny-dodge-controls-hint">
+                <span class="tuny-hint-desktop">← → / A D · Hold L/R</span>
+                <span class="tuny-hint-touch">Hold Left / Right to Move</span>
               </span>
-              <span class="tuny-runner-status-badge" id="tunyRunnerStatus">READY</span>
+              <span class="tuny-dodge-status-badge" id="tunyDodgeStatus">READY</span>
             </div>
           </div>
         </section>
@@ -401,7 +444,7 @@
             <!-- 1. Avatar (to nhất) -->
             <div class="about-avatar-wrap">
               <div class="about-avatar">
-                <img src="assets/9_16_me.png" alt="avatar">
+                <img src="assets/avatar.png" alt="avatar">
               </div>
               <span class="avatar-badge" title="Available for work"></span>
             </div>
@@ -584,7 +627,7 @@
   <!-- ==================== END PROJECT DETAIL POPUP MODAL ==================== -->
 
   <script src="script.js"></script>
-  <script src="tuny-runner.js"></script>
+  <script src="tuny-dodge.js"></script>
 </body>
 
 </html>

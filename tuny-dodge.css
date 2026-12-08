@@ -1,7 +1,7 @@
 /* ==========================================================================
-   TUNY PORTFOLIO — LEFT COLUMN SPLIT & TUNY RUNNER MINI-GAME STYLES
-   Scoped styles for the updated left column (Brand Header + Game Area)
-   and the TUNY Runner mini-game. Zero side-effects on existing portfolio UI.
+   TUNY PORTFOLIO — LEFT COLUMN SPLIT & TUNY DODGE MINI-GAME STYLES
+   Preserves the exact left-column frame and portfolio visual harmony while
+   styling the retro pixel-arcade TUNY DODGE mini-game cleanly inside it.
    ========================================================================== */
 
 /* 1. Left Column Vertical Split (Desktop & Tablet >= 769px) */
@@ -59,7 +59,7 @@
 }
 
 /* Game Area (Bottom ~60-70% of left column) */
-.tuny-runner-area {
+.tuny-dodge-area {
   flex: 1 1 0;
   min-height: 0;
   width: 100%;
@@ -68,19 +68,19 @@
   justify-content: flex-start;
 }
 
-/* Main Game Card — harmonized with .about-card & .project-card */
-.tuny-runner-card {
+/* Existing Game Frame Card — harmonized with .about-card & .project-card */
+.tuny-dodge-card {
   width: 100%;
   height: 100%;
   max-height: clamp(220px, 48vh, 360px);
-  min-height: 175px;
+  min-height: 185px;
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 12px 14px 11px;
   border-radius: 24px;
   border: 1px solid rgba(255, 255, 255, 0.95);
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.9);
   box-shadow:
     0 18px 42px -14px rgba(35, 55, 95, 0.12),
     0 4px 14px -4px rgba(35, 55, 95, 0.05);
@@ -91,22 +91,22 @@
   transition: border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
-.tuny-runner-card:hover {
+.tuny-dodge-card:hover {
   border-color: rgba(63, 114, 255, 0.24);
   box-shadow:
     0 22px 48px -14px rgba(35, 55, 95, 0.16),
     0 6px 18px -4px rgba(63, 114, 255, 0.08);
 }
 
-.tuny-runner-card:focus-visible {
+.tuny-dodge-card:focus-visible {
   border-color: rgba(63, 114, 255, 0.55);
   box-shadow:
     0 0 0 3px rgba(63, 114, 255, 0.16),
     0 18px 42px -14px rgba(35, 55, 95, 0.14);
 }
 
-/* HUD Header */
-.tuny-runner-hud {
+/* HUD Header (sits above playfield — never obscures gameplay) */
+.tuny-dodge-hud {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -115,98 +115,185 @@
   padding: 0 2px;
 }
 
-.tuny-runner-title {
+.tuny-dodge-title-group {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  min-width: 0;
+}
+
+.tuny-dodge-title {
   font: 700 10.5px/1 var(--font-main);
   letter-spacing: 0.12em;
   color: #1e1917;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
-.tuny-runner-dot {
+.tuny-dodge-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--blue);
-  box-shadow: 0 0 0 3px rgba(63, 114, 255, 0.16);
+  flex-shrink: 0;
+  background: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
   transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.tuny-runner-card[data-state="playing"] .tuny-runner-dot {
+.tuny-dodge-card[data-state="playing"] .tuny-dodge-dot {
   background: #22c55e;
   box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
 }
 
-.tuny-runner-card[data-state="gameover"] .tuny-runner-dot {
-  background: #e85d3f;
-  box-shadow: 0 0 0 3px rgba(232, 93, 63, 0.2);
+.tuny-dodge-card[data-state="gameover"] .tuny-dodge-dot {
+  background: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.24);
 }
 
-.tuny-runner-card[data-state="paused"] .tuny-runner-dot {
+.tuny-dodge-card[data-state="paused"] .tuny-dodge-dot {
   background: #94a3b8;
-  box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.2);
+  box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.22);
 }
 
-.tuny-runner-scores {
+/* Compact Pause / Resume HUD toggle */
+.tuny-dodge-pause-btn {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-variant-numeric: tabular-nums;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(30, 25, 23, 0.12);
+  background: #f5f7fc;
+  color: #1e1917;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 
-.tuny-runner-hi {
-  font: 600 11px/1 var(--font-main);
+.tuny-dodge-pause-btn[hidden] {
+  display: none;
+}
+
+.tuny-dodge-pause-btn:hover {
+  background: #1e1917;
+  color: #ffffff;
+  border-color: #1e1917;
+}
+
+.tuny-dodge-pause-btn .icon-play {
+  display: none;
+}
+
+.tuny-dodge-card[data-state="paused"] .tuny-dodge-pause-btn .icon-pause {
+  display: none;
+}
+
+.tuny-dodge-card[data-state="paused"] .tuny-dodge-pause-btn .icon-play {
+  display: block;
+}
+
+.tuny-dodge-scores {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.tuny-dodge-best {
+  font: 600 10.5px/1 var(--font-main);
   letter-spacing: 0.06em;
   color: #8c817b;
 }
 
-.tuny-runner-hi strong {
+.tuny-dodge-best strong {
   font-weight: 700;
-  color: #5d5551;
+  color: #4b4440;
 }
 
-.tuny-runner-score {
-  font: 700 13.5px/1 var(--font-main);
-  letter-spacing: 0.08em;
+.tuny-dodge-score {
+  font: 700 13px/1 var(--font-main);
+  letter-spacing: 0.05em;
   color: #1e1917;
+  min-width: 34px;
+  text-align: center;
   padding: 4px 9px;
   border-radius: 999px;
   background: #f0f4fc;
-  border: 1px solid rgba(63, 114, 255, 0.14);
-  transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+  border: 1px solid rgba(63, 114, 255, 0.16);
+  transition: transform 0.16s ease, background-color 0.16s ease, color 0.16s ease;
 }
 
-.tuny-runner-score.is-milestone {
-  background: var(--blue);
+.tuny-dodge-score.is-pop {
+  background: #dc2626;
+  border-color: #dc2626;
   color: #ffffff;
-  transform: scale(1.06);
+  transform: scale(1.09);
 }
 
-/* Playable Canvas Stage */
-.tuny-runner-stage {
+/* Playable Canvas Stage — clean light high-contrast surface for red/black sprites */
+.tuny-dodge-stage {
   position: relative;
   flex: 1 1 0;
-  min-height: 112px;
+  min-height: 120px;
   width: 100%;
   border-radius: 16px;
   overflow: hidden;
   cursor: pointer;
-  background: linear-gradient(180deg, rgba(237, 242, 252, 0.62) 0%, rgba(250, 252, 255, 0.96) 100%);
-  border: 1px solid rgba(35, 55, 95, 0.08);
-  touch-action: manipulation;
+  background: linear-gradient(180deg, #f3f6fc 0%, #fafcff 82%, #eef2f9 100%);
+  border: 1px solid rgba(35, 55, 95, 0.1);
+  touch-action: none;
   -webkit-tap-highlight-color: transparent;
 }
 
-.tuny-runner-canvas {
+.tuny-dodge-canvas {
   display: block;
   width: 100%;
   height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Subtle left/right hold direction indicators */
+.tuny-dodge-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 28%;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.tuny-dodge-zone-left {
+  left: 0;
+  justify-content: flex-start;
+  padding-left: 10px;
+  background: linear-gradient(90deg, rgba(63, 114, 255, 0.12) 0%, transparent 100%);
+}
+
+.tuny-dodge-zone-right {
+  right: 0;
+  justify-content: flex-end;
+  padding-right: 10px;
+  background: linear-gradient(270deg, rgba(63, 114, 255, 0.12) 0%, transparent 100%);
+}
+
+.tuny-dodge-zone span {
+  font: 700 22px/1 var(--font-main);
+  color: rgba(63, 114, 255, 0.45);
+}
+
+.tuny-dodge-zone.is-active {
+  opacity: 1;
 }
 
 /* Overlays (Ready, Paused, Game Over) */
-.tuny-runner-overlay {
+.tuny-dodge-overlay {
   position: absolute;
   inset: 0;
   display: flex;
@@ -216,130 +303,186 @@
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.2s ease, visibility 0.2s ease;
+  transition: opacity 0.18s ease, visibility 0.18s ease;
 }
 
-.tuny-runner-overlay.is-visible {
+.tuny-dodge-overlay.is-visible {
   opacity: 1;
   visibility: visible;
 }
 
-/* Keep Ready pill slightly above the ground so the character stays unobstructed */
-#tunyRunnerReadyOverlay {
+/* Position Start prompt slightly higher so the character at bottom stays fully visible */
+#tunyDodgeReadyOverlay {
   align-items: flex-start;
-  padding-top: clamp(14px, 16%, 34px);
+  padding-top: clamp(10px, 10%, 24px);
 }
 
-.tuny-runner-prompt-pill {
-  display: inline-flex;
+.tuny-dodge-start-box {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 5px;
-  padding: 6px 12px;
-  border-radius: 999px;
+  gap: 7px;
+  padding: 10px 15px;
+  border-radius: 16px;
   background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(63, 114, 255, 0.18);
-  box-shadow: 0 6px 18px -6px rgba(35, 55, 95, 0.14);
-  font: 600 11px/1.2 var(--font-main);
-  color: #2b2725;
-  letter-spacing: 0.01em;
+  border: 1px solid rgba(35, 55, 95, 0.1);
+  box-shadow: 0 10px 26px -10px rgba(35, 55, 95, 0.18);
+  pointer-events: auto;
+  text-align: center;
 }
 
-.tuny-runner-key {
+.tuny-dodge-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font: 600 10.5px/1 var(--font-main);
+  color: #3f3936;
+}
+
+.tuny-dodge-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tuny-swatch-dark,
+.tuny-swatch-red {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.tuny-swatch-dark {
+  background: #18181b;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.tuny-swatch-red {
+  background: #dc2626;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.tuny-dodge-primary-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 2px 6px;
-  border-radius: 6px;
+  gap: 6px;
+  padding: 7px 18px;
+  border: 0;
+  border-radius: 999px;
   background: #1e1917;
   color: #ffffff;
-  font: 700 9.5px/1.1 var(--font-main);
-  letter-spacing: 0.04em;
+  font: 700 11.5px/1 var(--font-main);
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: 0 6px 16px -4px rgba(30, 25, 23, 0.28);
+  transition: background-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
 }
 
-.tuny-runner-state-card {
+.tuny-dodge-primary-btn:hover {
+  background: #dc2626;
+  box-shadow: 0 8px 18px -4px rgba(220, 38, 38, 0.38);
+  transform: translateY(-1px);
+}
+
+.tuny-dodge-primary-btn:active {
+  transform: translateY(0);
+}
+
+.tuny-dodge-state-card {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 7px;
   padding: 12px 18px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(35, 55, 95, 0.1);
-  box-shadow: 0 12px 28px -8px rgba(35, 55, 95, 0.18);
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(35, 55, 95, 0.12);
+  box-shadow: 0 14px 32px -10px rgba(35, 55, 95, 0.22);
   text-align: center;
   pointer-events: auto;
 }
 
-.tuny-runner-gameover-card {
-  gap: 6px;
-  padding: 13px 20px 11px;
+.tuny-dodge-gameover-card {
+  gap: 8px;
+  padding: 12px 18px 11px;
+  min-width: 164px;
 }
 
-.tuny-runner-state-label,
-.tuny-runner-gameover-label {
+.tuny-dodge-gameover-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tuny-dodge-state-label,
+.tuny-dodge-gameover-label {
   font: 800 11px/1 var(--font-main);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #1e1917;
 }
 
-.tuny-runner-gameover-label {
-  color: #d94c32;
+.tuny-dodge-gameover-label {
+  color: #dc2626;
 }
 
-.tuny-runner-final-score {
-  margin: 0;
-  font: 500 12px/1.2 var(--font-main);
-  color: #6d625d;
+.tuny-dodge-new-best {
+  font: 800 8.5px/1 var(--font-main);
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  background: var(--blue);
+  padding: 3px 6px;
+  border-radius: 999px;
+}
+
+.tuny-dodge-new-best[hidden] {
+  display: none;
+}
+
+.tuny-dodge-stats-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
   font-variant-numeric: tabular-nums;
 }
 
-.tuny-runner-final-score strong {
-  font-weight: 700;
-  color: #1e1917;
-  font-size: 14px;
-  margin-left: 3px;
-}
-
-.tuny-runner-restart-btn {
-  display: inline-flex;
+.tuny-dodge-stat {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin-top: 2px;
-  padding: 7px 16px;
-  border: 0;
-  border-radius: 999px;
-  background: #1e1917;
-  color: #ffffff;
-  font: 600 11.5px/1 var(--font-main);
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  box-shadow: 0 6px 16px -4px rgba(30, 25, 23, 0.28);
-  transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  gap: 2px;
 }
 
-.tuny-runner-restart-btn:hover {
-  background: var(--blue);
-  box-shadow: 0 8px 18px -4px rgba(63, 114, 255, 0.42);
-  transform: translateY(-1px);
-}
-
-.tuny-runner-restart-btn:active {
-  transform: translateY(0);
-}
-
-.tuny-runner-subhint {
-  font: 500 10px/1.2 var(--font-main);
+.tuny-dodge-stat span {
+  font: 700 8.5px/1 var(--font-main);
+  letter-spacing: 0.1em;
   color: #8c817b;
-  letter-spacing: 0.02em;
+}
+
+.tuny-dodge-stat strong {
+  font: 800 16px/1.1 var(--font-main);
+  color: #1e1917;
+}
+
+.tuny-dodge-stat-divider {
+  width: 1px;
+  height: 22px;
+  background: rgba(35, 55, 95, 0.1);
+}
+
+.tuny-dodge-subhint {
+  font: 500 9.5px/1.2 var(--font-main);
+  color: #7d736e;
+  letter-spacing: 0.01em;
 }
 
 /* Footer Hints Strip */
-.tuny-runner-footer {
+.tuny-dodge-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -348,7 +491,7 @@
   padding: 0 2px;
 }
 
-.tuny-runner-controls-hint {
+.tuny-dodge-controls-hint {
   font: 500 10.5px/1.2 var(--font-main);
   color: #7c726d;
   white-space: nowrap;
@@ -370,7 +513,7 @@
   }
 }
 
-.tuny-runner-status-badge {
+.tuny-dodge-status-badge {
   font: 700 9px/1 var(--font-main);
   letter-spacing: 0.1em;
   color: var(--blue);
@@ -381,23 +524,23 @@
   text-transform: uppercase;
 }
 
-.tuny-runner-card[data-state="playing"] .tuny-runner-status-badge {
+.tuny-dodge-card[data-state="playing"] .tuny-dodge-status-badge {
   color: #15803d;
   background: rgba(34, 197, 94, 0.12);
 }
 
-.tuny-runner-card[data-state="gameover"] .tuny-runner-status-badge {
-  color: #c2410c;
-  background: rgba(232, 93, 63, 0.12);
+.tuny-dodge-card[data-state="gameover"] .tuny-dodge-status-badge {
+  color: #b91c1c;
+  background: rgba(220, 38, 38, 0.12);
 }
 
-.tuny-runner-card[data-state="paused"] .tuny-runner-status-badge {
+.tuny-dodge-card[data-state="paused"] .tuny-dodge-status-badge {
   color: #475569;
   background: rgba(148, 163, 184, 0.18);
 }
 
 /* ==========================================================================
-   RESPONSIVE ADAPTATIONS FOR LEFT COLUMN & TUNY RUNNER
+   RESPONSIVE ADAPTATIONS FOR LEFT COLUMN & TUNY DODGE
    ========================================================================== */
 
 /* Medium Desktop / Laptop (<= 1440px) */
@@ -443,18 +586,13 @@
     -webkit-text-stroke-width: 1px;
   }
 
-  .tuny-runner-card {
+  .tuny-dodge-card {
     padding: 10px 11px 9px;
     border-radius: 20px;
     gap: 7px;
   }
 
-  .tuny-runner-prompt-pill {
-    font-size: 10.5px;
-    padding: 5px 10px;
-  }
-
-  .tuny-runner-controls-hint {
+  .tuny-dodge-controls-hint {
     font-size: 9.5px;
   }
 }
@@ -485,29 +623,30 @@
     margin-left: 16px;
   }
 
-  .tuny-runner-card {
+  .tuny-dodge-card {
     padding: 9px 10px 8px;
     border-radius: 18px;
-    min-height: 165px;
-    max-height: 255px;
+    min-height: 175px;
+    max-height: 260px;
   }
 
-  .tuny-runner-title {
+  .tuny-dodge-title {
     font-size: 9.5px;
   }
 
-  .tuny-runner-score {
-    font-size: 12px;
+  .tuny-dodge-score {
+    font-size: 11.5px;
     padding: 3px 7px;
   }
 
-  .tuny-runner-prompt-pill {
-    font-size: 10px;
-    padding: 5px 9px;
+  .tuny-dodge-start-box {
+    padding: 8px 11px;
+    gap: 5px;
   }
 
-  .tuny-runner-gameover-card {
-    padding: 10px 14px 9px;
+  .tuny-dodge-gameover-card {
+    padding: 10px 13px 9px;
+    min-width: 142px;
   }
 }
 
@@ -536,15 +675,20 @@
     margin-left: 24px;
   }
 
-  .tuny-runner-card {
+  .tuny-dodge-card {
     padding: 9px 12px 8px;
     gap: 6px;
-    min-height: 155px;
+    min-height: 165px;
     max-height: 320px;
   }
 
-  .tuny-runner-stage {
-    min-height: 102px;
+  .tuny-dodge-stage {
+    min-height: 108px;
+  }
+
+  .tuny-dodge-start-box {
+    padding: 8px 12px;
+    gap: 5px;
   }
 }
 
@@ -579,24 +723,24 @@
     -webkit-text-stroke-width: 1.1px;
   }
 
-  .tuny-runner-area {
+  .tuny-dodge-area {
     flex: none;
     width: 100%;
   }
 
-  .tuny-runner-card {
-    height: 220px;
-    min-height: 210px;
-    max-height: 240px;
+  .tuny-dodge-card {
+    height: 248px;
+    min-height: 230px;
+    max-height: 265px;
     border-radius: 22px;
     padding: 11px 12px 10px;
   }
 
-  .tuny-runner-stage {
-    min-height: 132px;
+  .tuny-dodge-stage {
+    min-height: 158px;
   }
 
-  .tuny-runner-controls-hint {
+  .tuny-dodge-controls-hint {
     font-size: 10.5px;
   }
 
@@ -624,26 +768,28 @@
     margin-left: 12px;
   }
 
-  .tuny-runner-card {
-    height: 206px;
-    min-height: 196px;
+  .tuny-dodge-card {
+    height: 236px;
+    min-height: 220px;
     padding: 10px 10px 9px;
     border-radius: 20px;
   }
 
-  .tuny-runner-prompt-pill {
-    font-size: 10.5px;
-    padding: 5px 10px;
+  .tuny-dodge-start-box {
+    padding: 8px 12px;
+    gap: 6px;
   }
 }
 
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
-  .tuny-runner-card,
-  .tuny-runner-dot,
-  .tuny-runner-score,
-  .tuny-runner-overlay,
-  .tuny-runner-restart-btn {
+  .tuny-dodge-card,
+  .tuny-dodge-dot,
+  .tuny-dodge-pause-btn,
+  .tuny-dodge-score,
+  .tuny-dodge-zone,
+  .tuny-dodge-overlay,
+  .tuny-dodge-primary-btn {
     transition: none !important;
   }
 }
