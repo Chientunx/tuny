@@ -116,6 +116,7 @@ let currentView = "cascade";
 let currentIndex = 0;
 let autoTimer = null;
 let isPaused = false;
+let isModalOpen = false;
 let isDragging = false;
 let dragStartX = 0;
 let dragDeltaX = 0;
@@ -250,7 +251,7 @@ function updateCardPositions(animate = true) {
 // Dwell for 2 seconds after card stops, then slide to next
 function scheduleNextStep() {
   clearTimeout(autoTimer);
-  if (isPaused || currentView !== "cascade" || isMobileLayout()) return;
+  if (isPaused || currentView !== "cascade" || isMobileLayout() || isModalOpen) return;
   autoTimer = setTimeout(() => {
     stepNext();
   }, 2000);
@@ -293,16 +294,11 @@ function handleCardActivation(card) {
   openProjectModal(targetIndex);
 }
 
-// 1. Direct click listener on each card
+// Pointer cursor on cards; single delegated click listener on project track avoids double-opening modal
 allCards.forEach((card) => {
   card.style.cursor = "pointer";
-  card.addEventListener("click", (e) => {
-    if (isActuallyDragging) return;
-    handleCardActivation(card);
-  });
 });
 
-// 2. Delegated click on project track as fail-safe
 if (track) {
   track.addEventListener("click", (e) => {
     if (isActuallyDragging) return;
@@ -855,7 +851,219 @@ const modalFooterPrevLabel = document.querySelector("#modalFooterPrevLabel");
 const modalFooterNextLabel = document.querySelector("#modalFooterNextLabel");
 
 let currentModalIndex = 0;
-let isModalOpen = false;
+let modalVideoObserver = null;
+
+// Intrinsic media dimensions [width, height] to reserve exact layout space before lazy decode
+const modalMediaDimensions = {
+  "assets/projects/01-fin-ai/behance.mp4": [1280, 720],
+  "assets/projects/01-fin-ai/finai-01.png": [1600, 1115],
+  "assets/projects/01-fin-ai/finai-02.png": [1600, 976],
+  "assets/projects/01-fin-ai/finai-03.png": [1600, 706],
+  "assets/projects/01-fin-ai/finai-04.png": [1600, 752],
+  "assets/projects/01-fin-ai/finai-05.png": [1600, 1426],
+  "assets/projects/01-fin-ai/finai-06.png": [1600, 921],
+  "assets/projects/01-fin-ai/finai-07.png": [1600, 1064],
+  "assets/projects/01-fin-ai/finai-08.png": [1600, 965],
+  "assets/projects/01-fin-ai/finai-09.png": [976, 1600],
+  "assets/projects/01-fin-ai/finai-10.png": [1339, 1600],
+  "assets/projects/01-fin-ai/finai-11.png": [1419, 1600],
+  "assets/projects/01-fin-ai/finai-12.png": [1600, 1320],
+  "assets/projects/01-fin-ai/finai-13.png": [1600, 703],
+  "assets/projects/01-fin-ai/finai-14.png": [1600, 1011],
+  "assets/projects/02-fitbase/fitbase-1.mp4": [7680, 960],
+  "assets/projects/02-fitbase/fitbase-2.png": [1600, 900],
+  "assets/projects/02-fitbase/fitbase-3.png": [1600, 1461],
+  "assets/projects/02-fitbase/fitbase-4.png": [1600, 1461],
+  "assets/projects/02-fitbase/fitbase-5.png": [1600, 937],
+  "assets/projects/02-fitbase/fitbase-6.png": [1600, 1519],
+  "assets/projects/02-fitbase/fitbase-7.png": [1600, 937],
+  "assets/projects/02-fitbase/fitbase-8.png": [1600, 937],
+  "assets/projects/02-fitbase/fitbase-9.png": [1600, 937],
+  "assets/projects/02-fitbase/fitbase-10.png": [1600, 937],
+  "assets/projects/02-fitbase/fitbase-11.png": [1600, 937],
+  "assets/projects/02-fitbase/fitbase-12.png": [1600, 541],
+  "assets/projects/03-motion-collection/example.mp4": [960, 960],
+  "assets/projects/03-motion-collection/motion-1.mp4": [872, 960],
+  "assets/projects/03-motion-collection/motion-2.mp4": [1440, 1440],
+  "assets/projects/03-motion-collection/motion-3.mp4": [960, 960],
+  "assets/projects/03-motion-collection/motion-4.mp4": [960, 960],
+  "assets/projects/03-motion-collection/motion-5.mp4": [960, 960],
+  "assets/projects/03-motion-collection/motion-6.mp4": [960, 960],
+  "assets/projects/03-motion-collection/motion-7.mp4": [960, 960],
+  "assets/projects/03-motion-collection/motion-8.mp4": [872, 960],
+  "assets/projects/03-motion-collection/motion-9.mp4": [960, 960],
+  "assets/projects/03-motion-collection/motion-10.mp4": [960, 960],
+  "assets/projects/04-vybe/vybe-1.png": [1600, 900],
+  "assets/projects/04-vybe/vybe-2.png": [1600, 900],
+  "assets/projects/04-vybe/vybe-3.png": [1600, 900],
+  "assets/projects/04-vybe/vybe-4.png": [1600, 900],
+  "assets/projects/04-vybe/vybe-5.png": [1600, 900],
+  "assets/projects/04-vybe/vybe-6.png": [1600, 900],
+  "assets/projects/04-vybe/vybe-7.png": [1600, 900],
+  "assets/projects/04-vybe/vybe-8.png": [1600, 900],
+  "assets/projects/04-vybe/vybe-9.png": [1600, 900],
+  "assets/projects/04-vybe/vybe-10.png": [1600, 900],
+  "assets/projects/05-fiba/TV - 1.png": [1600, 1200],
+  "assets/projects/05-fiba/TV - 2.png": [1600, 631],
+  "assets/projects/05-fiba/TV - 3.png": [1600, 631],
+  "assets/projects/05-fiba/TV - 4.png": [1600, 1595],
+  "assets/projects/05-fiba/TV - 5.png": [1600, 386],
+  "assets/projects/05-fiba/TV - 6.png": [1102, 1600],
+  "assets/projects/05-fiba/TV - 7.png": [1586, 1600],
+  "assets/projects/05-fiba/TV - 8.png": [1600, 1243],
+  "assets/projects/05-fiba/TV - 9.png": [1600, 430],
+  "assets/projects/05-fiba/TV - 10.png": [1600, 1423],
+  "assets/projects/05-fiba/TV - 11.png": [1600, 1068],
+  "assets/projects/05-fiba/TV - 12.png": [1600, 1068],
+  "assets/projects/05-fiba/TV - 13.png": [1600, 1068],
+  "assets/projects/05-fiba/TV - 14.png": [1600, 1068],
+  "assets/projects/05-fiba/TV - 15.png": [1600, 631],
+  "assets/projects/06-wiki/01.png": [1600, 426],
+  "assets/projects/06-wiki/02.png": [1600, 1200],
+  "assets/projects/06-wiki/03.png": [1600, 900],
+  "assets/projects/06-wiki/04.png": [1600, 900],
+  "assets/projects/06-wiki/05.png": [1600, 900],
+  "assets/projects/06-wiki/06.png": [1600, 900],
+  "assets/projects/06-wiki/07.png": [1600, 598],
+  "assets/projects/07-lumnia/Section 1.png": [1600, 625],
+  "assets/projects/07-lumnia/Section 2.png": [1600, 1200],
+  "assets/projects/07-lumnia/Section 3.png": [1600, 900],
+  "assets/projects/07-lumnia/Section 4.png": [1600, 900],
+  "assets/projects/07-lumnia/Section 5.png": [1600, 900],
+  "assets/projects/07-lumnia/Section 6.png": [1600, 900],
+  "assets/projects/07-lumnia/Section 7.png": [1600, 900],
+  "assets/projects/07-lumnia/Section 8.png": [1600, 594],
+  "assets/projects/08-smarto2/cover.png": [1512, 756],
+  "assets/projects/08-smarto2/smarto2-1.png": [1512, 756],
+  "assets/projects/08-smarto2/smarto2-2.png": [1512, 756],
+  "assets/projects/08-smarto2/smarto2-3.png": [1513, 756],
+  "assets/projects/08-smarto2/smarto2-4.png": [1513, 756],
+  "assets/projects/08-smarto2/smarto2-5.png": [1513, 756],
+  "assets/projects/08-smarto2/smarto2-6.png": [1513, 756],
+  "assets/projects/08-smarto2/smarto2-7.png": [1513, 756],
+  "assets/projects/08-smarto2/smarto2-8.png": [1513, 756],
+  "assets/projects/08-smarto2/smarto2-9.png": [1515, 756],
+  "assets/projects/08-smarto2/smarto2-10.png": [1515, 757],
+  "assets/projects/08-smarto2/smarto2-11.png": [1517, 756],
+  "assets/projects/08-smarto2/smarto2-12.png": [1534, 811],
+  "assets/projects/08-smarto2/smarto2-13.png": [1512, 756],
+  "assets/projects/08-smarto2/smarto2-14.png": [1517, 804],
+  "assets/projects/08-smarto2/smarto2-15.png": [1517, 804],
+  "assets/projects/09-jwake/jwake-overview.png": [813, 876],
+  "assets/projects/10-aurena/aurena-overview.png": [852, 933],
+  "assets/projects/11-frefru/frefru-overview.png": [852, 933],
+  "assets/projects/12-nattea/nattea-overview.png": [852, 933],
+  "assets/projects/13-locacaf/locaCaf-overview.png": [852, 933],
+  "assets/projects/14-social-media/freelance-1.png": [1600, 1600],
+  "assets/projects/14-social-media/freelance-2.png": [1600, 1600],
+  "assets/projects/14-social-media/freelance-3.png": [1600, 1600],
+  "assets/projects/14-social-media/freelance-4.png": [1600, 1600],
+  "assets/projects/14-social-media/freelance-5.png": [1600, 1600],
+  "assets/projects/14-social-media/freelance-6.png": [1600, 1600],
+  "assets/projects/14-social-media/freelance-7.png": [1600, 1600],
+  "assets/projects/14-social-media/freelance-8.png": [1600, 1600],
+  "assets/projects/14-social-media/freelance-9.png": [1600, 1600],
+  "assets/projects/14-social-media/freelance-10.png": [1600, 1600],
+  "assets/projects/14-social-media/freelance-11.png": [1600, 1600],
+  "assets/projects/14-social-media/freelance-12.png": [1600, 1600],
+  "assets/projects/14-social-media/freelance-13.png": [1600, 1600],
+  "assets/projects/14-social-media/freelance-14.png": [1600, 1600],
+  "assets/projects/14-social-media/freelance-15.png": [1600, 1600],
+  "assets/projects/14-social-media/freelance-16.png": [1600, 1600],
+};
+
+function getMediaDimensionAttrs(url) {
+  const dims = modalMediaDimensions[url];
+  return dims ? `width="${dims[0]}" height="${dims[1]}"` : "";
+}
+
+function cleanupModalMedia() {
+  if (modalVideoObserver) {
+    modalVideoObserver.disconnect();
+    modalVideoObserver = null;
+  }
+  if (modalShowcaseContent) {
+    modalShowcaseContent.querySelectorAll("video").forEach((video) => {
+      video.pause();
+    });
+  }
+}
+
+function initModalMedia() {
+  if (!modalShowcaseContent) return;
+
+  // Clear per-image loading placeholder immediately when each image finishes decoding
+  modalShowcaseContent.querySelectorAll("img").forEach((img) => {
+    if (img.complete) {
+      img.classList.remove("is-loading");
+    } else {
+      const clearLoading = () => img.classList.remove("is-loading");
+      img.addEventListener("load", clearLoading, { once: true });
+      img.addEventListener("error", clearLoading, { once: true });
+    }
+  });
+
+  // Only decode/play modal videos while they are visible inside modalBody
+  const videos = [...modalShowcaseContent.querySelectorAll("video")];
+  if (videos.length === 0) return;
+
+  if (typeof IntersectionObserver !== "undefined" && modalBody) {
+    modalVideoObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const video = entry.target;
+          if (entry.isIntersecting && isModalOpen) {
+            if (video.dataset.userPaused === "true") return;
+            video.dataset.autoPaused = "false";
+            const playPromise = video.play();
+            if (playPromise && typeof playPromise.catch === "function") {
+              playPromise.catch(() => {});
+            }
+          } else {
+            video.dataset.autoPaused = "true";
+            video.pause();
+          }
+        });
+      },
+      { root: modalBody, rootMargin: "120px 0px", threshold: 0.01 }
+    );
+
+    videos.forEach((video) => {
+      if (video.controls) {
+        video.addEventListener("pause", () => {
+          if (video.dataset.autoPaused !== "true") {
+            video.dataset.userPaused = "true";
+          }
+        });
+        video.addEventListener("play", () => {
+          video.dataset.userPaused = "false";
+        });
+      }
+      modalVideoObserver.observe(video);
+    });
+  } else {
+    videos.forEach((video) => {
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {});
+      }
+    });
+  }
+}
+
+function setBackgroundMediaPaused(paused) {
+  if (!track) return;
+  track.querySelectorAll("video").forEach((video) => {
+    if (paused) {
+      video.pause();
+    } else {
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {});
+      }
+    }
+  });
+}
 
 // Cập nhật nội dung hiển thị trong modal theo index dự án
 function renderModalProject(index) {
@@ -863,6 +1071,8 @@ function renderModalProject(index) {
   currentModalIndex = ((index % total) + total) % total;
   const project = projectsDetailData[currentModalIndex];
   if (!project) return;
+
+  cleanupModalMedia();
 
   if (modalKicker) modalKicker.textContent = project.kicker;
   if (modalTitle) modalTitle.textContent = project.title;
@@ -880,14 +1090,14 @@ function renderModalProject(index) {
   // Render Showcase Cards (100% Theme 1 duy nhất - Hỗ trợ cả Video Grid 3 cột và Danh sách Ảnh `images`)
   if (modalShowcaseContent) {
     if (Array.isArray(project.videoGrid) && project.videoGrid.length > 0) {
-      // Hiển thị dạng lưới 3 cột Motion Video (Autoplay & Loop)
+      // Hiển thị dạng lưới 3 cột Motion Video (tự phát khi hiển thị trong viewport modal)
       modalShowcaseContent.innerHTML = `
         <div class="showcase-block">
           <div class="showcase-card">
             <div class="modal-video-grid">
               ${project.videoGrid.map(v => `
                 <div class="modal-video-item">
-                  <video src="${v}" autoplay loop muted playsinline preload="metadata"></video>
+                  <video src="${v}" ${getMediaDimensionAttrs(v)} loop muted playsinline preload="metadata"></video>
                 </div>
               `).join("")}
             </div>
@@ -899,7 +1109,7 @@ function renderModalProject(index) {
       // Hiển thị dạng lưới 2 cột (Dành cho Graphic Design / Social Media Showcase)
       const rawList = Array.isArray(project.images) && project.images.length > 0
         ? project.images
-        : (typeof project.image === "string" && project.image ? [project.image] : ["assets/projects/fin-ai/thumb.png"]);
+        : (typeof project.image === "string" && project.image ? [project.image] : ["assets/projects/01-fin-ai/thumb.png"]);
 
       modalShowcaseContent.innerHTML = `
         <div class="showcase-block">
@@ -908,11 +1118,13 @@ function renderModalProject(index) {
               ${rawList.map((item, idx) => {
         const imgUrl = typeof item === "string" ? item : (item.image || item.url || "");
         const isVideo = imgUrl.endsWith('.mp4') || imgUrl.endsWith('.webm');
+        const dimAttrs = getMediaDimensionAttrs(imgUrl);
+        const loadingMode = idx < 4 ? "eager" : "lazy";
         return `
                   <div class="modal-gallery-item">
                     ${isVideo
-            ? `<video src="${imgUrl}" autoplay loop muted playsinline preload="metadata"></video>`
-            : `<img src="${imgUrl}" alt="${project.title} - ${idx + 1}" loading="lazy" decoding="async">`
+            ? `<video src="${imgUrl}" ${dimAttrs} loop muted playsinline preload="metadata"></video>`
+            : `<img src="${imgUrl}" ${dimAttrs} class="is-loading" alt="${project.title} - ${idx + 1}" loading="${loadingMode}" decoding="async">`
           }
                   </div>
                 `;
@@ -931,7 +1143,7 @@ function renderModalProject(index) {
       } else if (Array.isArray(project.showcases) && project.showcases.length > 0) {
         rawList = project.showcases;
       } else {
-        rawList = ["assets/projects/fin-ai/thumb.png"];
+        rawList = ["assets/projects/01-fin-ai/thumb.png"];
       }
 
       modalShowcaseContent.innerHTML = rawList
@@ -942,9 +1154,12 @@ function renderModalProject(index) {
           const badge = typeof item === "object" && item.badgeText ? item.badgeText : "";
           const badgeUrl = typeof item === "object" && item.badgeUrl ? item.badgeUrl : "#";
           const isVideo = imgUrl.endsWith('.mp4') || imgUrl.endsWith('.webm');
+          const dimAttrs = getMediaDimensionAttrs(imgUrl);
+          const loadingMode = idx < 2 ? "eager" : "lazy";
+          const priorityAttr = idx === 0 ? ' fetchpriority="high"' : "";
           const mediaHtml = isVideo
-            ? `<video src="${imgUrl}" autoplay loop muted playsinline controls preload="metadata" style="max-width: 100%; height: auto; border-radius: 18px; display: block; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);"></video>`
-            : `<img src="${imgUrl}" alt="${project.title}" loading="lazy" decoding="async">`;
+            ? `<video src="${imgUrl}" ${dimAttrs} loop muted playsinline controls preload="metadata"></video>`
+            : `<img src="${imgUrl}" ${dimAttrs} class="is-loading" alt="${project.title}" loading="${loadingMode}"${priorityAttr} decoding="async">`;
 
           return `
             <div class="showcase-block">
@@ -973,11 +1188,15 @@ function renderModalProject(index) {
   if (modalBody) {
     modalBody.scrollTop = 0;
   }
+
+  initModalMedia();
 }
 
 // Mở modal chi tiết dự án
 function openProjectModal(index = 0) {
   isModalOpen = true;
+  clearTimeout(autoTimer);
+  setBackgroundMediaPaused(true);
   document.body.classList.add("modal-open");
   if (modalBackdrop) {
     modalBackdrop.classList.add("is-open");
@@ -989,10 +1208,15 @@ function openProjectModal(index = 0) {
 // Đóng modal chi tiết dự án
 function closeProjectModal() {
   isModalOpen = false;
+  cleanupModalMedia();
   document.body.classList.remove("modal-open");
   if (modalBackdrop) {
     modalBackdrop.classList.remove("is-open");
     modalBackdrop.setAttribute("aria-hidden", "true");
+  }
+  setBackgroundMediaPaused(false);
+  if (!isPaused && currentView === "cascade" && !isMobileLayout()) {
+    scheduleNextStep();
   }
 }
 

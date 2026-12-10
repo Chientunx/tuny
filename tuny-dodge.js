@@ -793,7 +793,7 @@
 
   function frame(timestamp) {
     rafId = null;
-    if (document.hidden) return;
+    if (document.hidden || isModalOpen()) return;
 
     if (!lastFrameTime) lastFrameTime = timestamp;
     const rawDt = (timestamp - lastFrameTime) / 1000;
@@ -815,7 +815,7 @@
   }
 
   function ensureLoop() {
-    if (rafId !== null || document.hidden) return;
+    if (rafId !== null || document.hidden || isModalOpen()) return;
     lastFrameTime = 0;
     rafId = window.requestAnimationFrame(frame);
   }
@@ -1063,11 +1063,17 @@
     }
   });
 
-  // Pause automatically when user opens a project detail popup
+  // Pause automatically (and stop idle 60fps canvas redraws) when project detail modal is open
   if (typeof MutationObserver !== "undefined") {
     const bodyObserver = new MutationObserver(() => {
-      if (isModalOpen() && state === "playing") {
-        pauseGame(false);
+      if (isModalOpen()) {
+        if (state === "playing") {
+          pauseGame(false);
+        } else {
+          stopLoop();
+        }
+      } else if (state === "ready" && !prefersReducedMotion && !document.hidden) {
+        ensureLoop();
       }
     });
     bodyObserver.observe(document.body, {

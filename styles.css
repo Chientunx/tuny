@@ -2087,20 +2087,33 @@ body.modal-open {
   align-items: center;
   justify-content: center;
   padding: clamp(12px, 3vh, 32px);
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s linear 0.3s;
+}
+
+.project-modal-backdrop::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
   background: rgba(15, 23, 42, 0.58);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   opacity: 0;
-  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .project-modal-backdrop.is-open {
   display: flex !important;
   visibility: visible !important;
-  opacity: 1 !important;
   pointer-events: auto !important;
+  transition: visibility 0s linear 0s;
+}
+
+.project-modal-backdrop.is-open::before {
+  opacity: 1;
 }
 
 .project-modal-window {
@@ -2114,29 +2127,30 @@ body.modal-open {
   flex-direction: column;
   overflow: hidden;
   position: relative;
+  z-index: 1;
+  opacity: 0;
   box-shadow: 0 32px 75px -12px rgba(35, 55, 95, 0.2),
     0 10px 28px -4px rgba(35, 55, 95, 0.08),
     0 0 0 1px rgba(63, 114, 255, 0.08);
   transform: scale(0.96) translateY(14px);
-  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .project-modal-backdrop.is-open .project-modal-window {
-  transform: scale(1) translateY(0);
+  opacity: 1;
+  transform: none;
 }
 
-/* Sticky Header Bar */
+/* Top Navigation Header Bar (fixed flex sibling above scrollable body) */
 .project-modal-header {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 10;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 16px 28px;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: #ffffff;
   border-bottom: 1px solid rgba(35, 55, 95, 0.08);
   flex-shrink: 0;
 }
@@ -2216,9 +2230,12 @@ body.modal-open {
 /* Scrollable Inner Body (Only this area scrolls) */
 .project-modal-body {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+  background: #ffffff;
   padding: 32px 36px 48px;
   color: #1e1917;
 }
@@ -2383,13 +2400,27 @@ body.modal-open {
   flex-wrap: wrap;
 }
 
-.showcase-media img {
+.showcase-media img,
+.showcase-media video {
   max-width: 100%;
   height: auto;
   border-radius: 18px;
   display: block;
-  object-fit: contain;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.showcase-media img {
+  object-fit: contain;
+}
+
+.showcase-media img.is-loading,
+.modal-gallery-item img.is-loading {
+  background: rgba(63, 114, 255, 0.08);
+}
+
+.showcase-media img.is-loading:not([width]) {
+  width: 100%;
+  min-height: 220px;
 }
 
 .showcase-badge {
@@ -2576,6 +2607,11 @@ body.modal-open {
 @media (max-width: 768px) {
   .project-modal-backdrop {
     padding: 0;
+  }
+
+  .project-modal-backdrop::before {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .project-modal-window {
