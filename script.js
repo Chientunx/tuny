@@ -1,5 +1,6 @@
 // Fable 5.2 — Motion Design Skills (Fixed-viewport, no scroll)
 const track = document.querySelector("#projectTrack");
+const gridViewContainer = document.querySelector("#projectGridView");
 const showcase = document.querySelector(".showcase");
 const viewport = document.querySelector("#carouselViewport");
 const filterButtons = [...document.querySelectorAll(".filter-button")];
@@ -331,6 +332,8 @@ filterButtons.forEach(button => {
       scheduleNextStep();
     } else {
       clearTimeout(autoTimer);
+      renderGridView();
+      if (viewport) viewport.scrollTop = 0;
     }
   });
 });
@@ -342,21 +345,21 @@ function setViewMode(view) {
   viewButtons.forEach(b => b.classList.toggle("active", b.dataset.view === view));
 
   if (view === "cascade") {
+    cleanupGridViewMedia();
+    if (gridViewContainer) gridViewContainer.hidden = true;
     if (heroEl) heroEl.classList.remove("is-grid-view");
     if (viewport) viewport.scrollTop = 0;
+    if (!isModalOpen) setBackgroundMediaPaused(false);
     updateCardPositions(true);
     scheduleNextStep();
   } else if (view === "grid") {
     clearTimeout(autoTimer);
+    if (track) {
+      track.querySelectorAll("video").forEach((video) => video.pause());
+    }
     if (heroEl) heroEl.classList.add("is-grid-view");
-    // Xóa transform inline để CSS grid tự định dạng theo lưới 2-3 cột
-    allCards.forEach(card => {
-      card.style.transform = "";
-      card.style.transition = "";
-      card.style.opacity = "";
-      card.style.filter = "";
-      card.style.zIndex = "";
-    });
+    if (gridViewContainer) gridViewContainer.hidden = false;
+    renderGridView();
     if (viewport) viewport.scrollTop = 0;
   }
 }
@@ -502,7 +505,7 @@ if (viewport) {
 
 // Keyboard arrow navigation for background carousel
 window.addEventListener("keydown", (e) => {
-  if (isMobileLayout() || isModalOpen) return;
+  if (isMobileLayout() || isModalOpen || currentView !== "cascade") return;
   if (e.key === "ArrowRight") {
     clearTimeout(autoTimer);
     stepNext();
@@ -514,6 +517,14 @@ window.addEventListener("keydown", (e) => {
 
 // Resize handler (switches cleanly between desktop carousel & mobile vertical stack)
 window.addEventListener("resize", () => {
+  if (currentView === "grid") {
+    const mobileNow = isMobileLayout();
+    if (mobileNow !== lastGridMobileState) {
+      lastGridMobileState = mobileNow;
+      initGridViewMedia();
+    }
+    return;
+  }
   if (isMobileLayout()) {
     clearTimeout(autoTimer);
     updateCardPositions(false);
@@ -539,10 +550,11 @@ if (!isMobileLayout()) {
    ========================================================================== */
 
 // =========================================================================
-// HƯỚNG DẪN THAY ĐỔI ẢNH CHO TỪNG DỰ ÁN TRONG POPUP:
-// 👉 Bạn chỉ cần thay đường dẫn ảnh trong mảng `images: [...]` (1 hoặc nhiều ảnh)
-// hoặc dùng `image: "assets/projects/..."` là XONG!
-// Popup sẽ tự động hiển thị toàn bộ theo Theme 1 đẹp mắt chuẩn style web.
+// HƯỚNG DẪN THAY ĐỔI ẢNH CHO TỪNG DỰ ÁN:
+// 👉 `gridImages: [...]`: Danh sách tối đa 6 ảnh/video hiển thị VIEW NHANH ngoài Grid
+//    (có thể dán đường dẫn ảnh bất kỳ từ `images`/`videoGrid`, hoặc điền số thứ tự 1-based).
+//    Nếu để trống/xóa `gridImages`, Grid tự lấy 6 ảnh đầu của `images`/`videoGrid`.
+// 👉 `images: [...]` / `videoGrid: [...]`: Toàn bộ album theo đúng thứ tự trong Popup.
 // =========================================================================
 const projectsDetailData = [
   {
@@ -553,7 +565,16 @@ const projectsDetailData = [
     tags: ["UI/UX Design", "Fintech", "Mobile App"],
     role: "UI/UX Designer",
     year: "2026",
-    // 👇 DANH SÁCH ẢNH & VIDEO SHOWCASE (15 items):
+    // 👇 6 ẢNH/VIDEO VIEW NHANH NGOÀI GRID (đổi thoải mái, không ảnh hưởng thứ tự Popup):
+    gridImages: [
+      "assets/projects/01-fin-ai/behance.mp4",
+      "assets/projects/01-fin-ai/finai-01.png",
+      "assets/projects/01-fin-ai/finai-07.png",
+      "assets/projects/01-fin-ai/finai-08.png",
+      "assets/projects/01-fin-ai/finai-10.png",
+      "assets/projects/01-fin-ai/finai-11.png",
+    ],
+    // 👇 DANH SÁCH ẢNH & VIDEO SHOWCASE TRONG POPUP (15 items):
     images: [
       "assets/projects/01-fin-ai/behance.mp4",
       "assets/projects/01-fin-ai/finai-01.png",
@@ -580,7 +601,16 @@ const projectsDetailData = [
     tags: ["UI/UX Design", "Mobile App", "AI Product"],
     role: "UI/UX Designer",
     year: "2025",
-    // 👇 DANH SÁCH ẢNH & VIDEO SHOWCASE (12 items):
+    // 👇 6 ẢNH/VIDEO VIEW NHANH NGOÀI GRID:
+    gridImages: [
+      "assets/projects/02-fitbase/fitbase-2.png",
+      "assets/projects/02-fitbase/fitbase-3.png",
+      "assets/projects/02-fitbase/fitbase-7.png",
+      "assets/projects/02-fitbase/fitbase-8.png",
+      "assets/projects/02-fitbase/fitbase-9.png",
+      "assets/projects/02-fitbase/fitbase-10.png",
+    ],
+    // 👇 DANH SÁCH ẢNH & VIDEO SHOWCASE TRONG POPUP (12 items):
     images: [
       "assets/projects/02-fitbase/fitbase-1.mp4",
       "assets/projects/02-fitbase/fitbase-2.png",
@@ -604,7 +634,16 @@ const projectsDetailData = [
     tags: ["Motion Design", "Figma Animation", "Micro-interactions"],
     role: "Motion Designer",
     year: "2025",
-    // 👇 GRID VIDEO MOTION TỰ ĐỘNG PHÁT LOOP:
+    // 👇 6 VIDEO VIEW NHANH NGOÀI GRID:
+    gridImages: [
+      "assets/projects/03-motion-collection/example.mp4",
+      "assets/projects/03-motion-collection/motion-1.mp4",
+      "assets/projects/03-motion-collection/motion-2.mp4",
+      "assets/projects/03-motion-collection/motion-3.mp4",
+      "assets/projects/03-motion-collection/motion-4.mp4",
+      "assets/projects/03-motion-collection/motion-5.mp4",
+    ],
+    // 👇 GRID VIDEO MOTION TỰ ĐỘNG PHÁT LOOP TRONG POPUP:
     videoGrid: [
       "assets/projects/03-motion-collection/example.mp4",
       "assets/projects/03-motion-collection/motion-1.mp4",
@@ -627,7 +666,16 @@ const projectsDetailData = [
     tags: ["UI/UX Design", "E-Commerce", "Fashion"],
     role: "Lead UI/UX Designer",
     year: "2025",
-    // 👇 DANH SÁCH ẢNH & VIDEO SHOWCASE (10 items):
+    // 👇 6 ẢNH VIEW NHANH NGOÀI GRID:
+    gridImages: [
+      "assets/projects/04-vybe/thumb.png",
+      "assets/projects/04-vybe/vybe-1.png",
+      "assets/projects/04-vybe/vybe-2.png",
+      "assets/projects/04-vybe/vybe-5.png",
+      "assets/projects/04-vybe/vybe-6.png",
+      "assets/projects/04-vybe/vybe-10.png",
+    ],
+    // 👇 DANH SÁCH ẢNH & VIDEO SHOWCASE TRONG POPUP (10 items):
     images: [
       "assets/projects/04-vybe/vybe-1.png",
       "assets/projects/04-vybe/vybe-2.png",
@@ -649,7 +697,16 @@ const projectsDetailData = [
     tags: ["UI/UX Design", "Smart TV & App", "Wellness"],
     role: "Product Designer",
     year: "2024",
-    // 👇 DANH SÁCH ẢNH & VIDEO SHOWCASE (15 items):
+    // 👇 6 ẢNH VIEW NHANH NGOÀI GRID:
+    gridImages: [
+      "assets/projects/05-fiba/TV - 1.png",
+      "assets/projects/05-fiba/TV - 4.png",
+      "assets/projects/05-fiba/TV - 11.png",
+      "assets/projects/05-fiba/TV - 12.png",
+      "assets/projects/05-fiba/TV - 13.png",
+      "assets/projects/05-fiba/TV - 14.png",
+    ],
+    // 👇 DANH SÁCH ẢNH & VIDEO SHOWCASE TRONG POPUP (15 items):
     images: [
       "assets/projects/05-fiba/TV - 1.png",
       "assets/projects/05-fiba/TV - 2.png",
@@ -676,7 +733,16 @@ const projectsDetailData = [
     tags: ["Web 3", "Blockchain", "AI Agent"],
     role: "UI/UX Designer",
     year: "2024",
-    // 👇 DANH SÁCH ẢNH & VIDEO SHOWCASE (7 items):
+    // 👇 6 ẢNH VIEW NHANH NGOÀI GRID:
+    gridImages: [
+      "assets/projects/06-wiki/01.png",
+      "assets/projects/06-wiki/02.png",
+      "assets/projects/06-wiki/03.png",
+      "assets/projects/06-wiki/04.png",
+      "assets/projects/06-wiki/05.png",
+      "assets/projects/06-wiki/06.png",
+    ],
+    // 👇 DANH SÁCH ẢNH & VIDEO SHOWCASE TRONG POPUP (7 items):
     images: [
       "assets/projects/06-wiki/01.png",
       "assets/projects/06-wiki/02.png",
@@ -695,7 +761,16 @@ const projectsDetailData = [
     tags: ["Web 3", "DeFi", "Blockchain"],
     role: "UI/UX Designer",
     year: "2024",
-    // 👇 DANH SÁCH ẢNH & VIDEO SHOWCASE (8 items):
+    // 👇 6 ẢNH VIEW NHANH NGOÀI GRID:
+    gridImages: [
+      "assets/projects/07-lumnia/Section 1.png",
+      "assets/projects/07-lumnia/Section 2.png",
+      "assets/projects/07-lumnia/Section 3.png",
+      "assets/projects/07-lumnia/Section 4.png",
+      "assets/projects/07-lumnia/Section 5.png",
+      "assets/projects/07-lumnia/Section 6.png",
+    ],
+    // 👇 DANH SÁCH ẢNH & VIDEO SHOWCASE TRONG POPUP (8 items):
     images: [
       "assets/projects/07-lumnia/Section 1.png",
       "assets/projects/07-lumnia/Section 2.png",
@@ -715,7 +790,16 @@ const projectsDetailData = [
     tags: ["IoT", "Mobile App", "Smart Home"],
     role: "UI/UX Designer",
     year: "2025",
-    // 👇 DANH SÁCH ẢNH & VIDEO SHOWCASE (16 items):
+    // 👇 6 ẢNH VIEW NHANH NGOÀI GRID:
+    gridImages: [
+      "assets/projects/08-smarto2/cover.png",
+      "assets/projects/08-smarto2/smarto2-1.png",
+      "assets/projects/08-smarto2/smarto2-11.png",
+      "assets/projects/08-smarto2/smarto2-12.png",
+      "assets/projects/08-smarto2/smarto2-13.png",
+      "assets/projects/08-smarto2/smarto2-15.png",
+    ],
+    // 👇 DANH SÁCH ẢNH & VIDEO SHOWCASE TRONG POPUP (16 items):
     images: [
       "assets/projects/08-smarto2/cover.png",
       "assets/projects/08-smarto2/smarto2-1.png",
@@ -809,7 +893,16 @@ const projectsDetailData = [
     role: "Graphic Designer",
     year: "2025",
     layout: "grid-2", // 👈 Chia view popup dạng lưới 2 cột
-    // 👇 DANH SÁCH ẢNH & VIDEO SHOWCASE (16 items):
+    // 👇 6 ẢNH VIEW NHANH NGOÀI GRID:
+    gridImages: [
+      "assets/projects/14-social-media/freelance-1.png",
+      "assets/projects/14-social-media/freelance-2.png",
+      "assets/projects/14-social-media/freelance-3.png",
+      "assets/projects/14-social-media/freelance-4.png",
+      "assets/projects/14-social-media/freelance-5.png",
+      "assets/projects/14-social-media/freelance-6.png",
+    ],
+    // 👇 DANH SÁCH ẢNH & VIDEO SHOWCASE TRONG POPUP (16 items):
     images: [
       "assets/projects/14-social-media/freelance-1.png",
       "assets/projects/14-social-media/freelance-2.png",
@@ -852,6 +945,8 @@ const modalFooterNextLabel = document.querySelector("#modalFooterNextLabel");
 
 let currentModalIndex = 0;
 let modalVideoObserver = null;
+let gridVideoObserver = null;
+let lastGridMobileState = isMobileLayout();
 
 // Intrinsic media dimensions [width, height] to reserve exact layout space before lazy decode
 const modalMediaDimensions = {
@@ -1051,18 +1146,238 @@ function initModalMedia() {
   }
 }
 
-function setBackgroundMediaPaused(paused) {
-  if (!track) return;
-  track.querySelectorAll("video").forEach((video) => {
-    if (paused) {
+function getProjectMediaList(project) {
+  if (!project) return [];
+  let raw = [];
+  if (Array.isArray(project.videoGrid) && project.videoGrid.length > 0) {
+    raw = project.videoGrid;
+  } else if (Array.isArray(project.images) && project.images.length > 0) {
+    raw = project.images;
+  } else if (typeof project.image === "string" && project.image) {
+    raw = [project.image];
+  } else if (Array.isArray(project.showcases) && project.showcases.length > 0) {
+    raw = project.showcases;
+  }
+  return raw
+    .map((item) => (typeof item === "string" ? item : (item.image || item.url || "")))
+    .filter(Boolean);
+}
+
+function getGridPreviewMediaList(project, allItems, maxItems = 6) {
+  if (project && Array.isArray(project.gridImages) && project.gridImages.length > 0) {
+    const resolved = project.gridImages
+      .map((entry) => {
+        if (typeof entry === "number" && Number.isInteger(entry)) {
+          return allItems[entry - 1] || "";
+        }
+        if (typeof entry === "string") return entry;
+        if (entry && typeof entry === "object") return entry.image || entry.url || "";
+        return "";
+      })
+      .filter(Boolean);
+    if (resolved.length > 0) {
+      return resolved.slice(0, maxItems);
+    }
+  }
+  return allItems.slice(0, maxItems);
+}
+
+function cleanupGridViewMedia() {
+  if (gridVideoObserver) {
+    gridVideoObserver.disconnect();
+    gridVideoObserver = null;
+  }
+  if (gridViewContainer) {
+    gridViewContainer.querySelectorAll("video").forEach((video) => {
       video.pause();
+    });
+  }
+}
+
+function initGridViewMedia() {
+  if (!gridViewContainer) return;
+  cleanupGridViewMedia();
+
+  gridViewContainer.querySelectorAll("img").forEach((img) => {
+    if (img.complete) {
+      img.classList.remove("is-loading");
     } else {
+      const clearLoading = () => img.classList.remove("is-loading");
+      img.addEventListener("load", clearLoading, { once: true });
+      img.addEventListener("error", clearLoading, { once: true });
+    }
+  });
+
+  const videos = [...gridViewContainer.querySelectorAll("video")];
+  if (videos.length === 0) return;
+
+  if (typeof IntersectionObserver !== "undefined") {
+    const observerRoot = isMobileLayout() ? null : viewport;
+    gridVideoObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const video = entry.target;
+          if (entry.isIntersecting && currentView === "grid" && !isModalOpen) {
+            const playPromise = video.play();
+            if (playPromise && typeof playPromise.catch === "function") {
+              playPromise.catch(() => {});
+            }
+          } else {
+            video.pause();
+          }
+        });
+      },
+      { root: observerRoot, rootMargin: "120px 0px", threshold: 0.01 }
+    );
+
+    videos.forEach((video) => gridVideoObserver.observe(video));
+  } else if (currentView === "grid" && !isModalOpen) {
+    videos.forEach((video) => {
       const playPromise = video.play();
       if (playPromise && typeof playPromise.catch === "function") {
         playPromise.catch(() => {});
       }
+    });
+  }
+}
+
+function renderGridView() {
+  if (!gridViewContainer) return;
+  cleanupGridViewMedia();
+  lastGridMobileState = isMobileLayout();
+
+  const filteredCards = getFilteredCards();
+  const MAX_PREVIEW_ITEMS = 6;
+  const showAllInActiveTag = activeFilter === "motion" || activeFilter === "graphic";
+
+  gridViewContainer.innerHTML = filteredCards
+    .map((card) => {
+      const idx = parseInt(card.dataset.index, 10);
+      const project = projectsDetailData[idx];
+      if (!project) return "";
+
+      const numEl = card.querySelector(".project-num");
+      const tagEl = card.querySelector(".project-tag");
+      const numText = numEl ? numEl.textContent.trim() : String(idx + 1).padStart(2, "0");
+      const tagText = tagEl ? tagEl.textContent.trim() : ((project.tags && project.tags[0]) || "");
+
+      const allItems = getProjectMediaList(project);
+      const visibleItems = showAllInActiveTag
+        ? allItems
+        : getGridPreviewMediaList(project, allItems, MAX_PREVIEW_ITEMS);
+      const hasMore = !showAllInActiveTag && allItems.length > MAX_PREVIEW_ITEMS;
+
+      const isSquareProject =
+        (Array.isArray(project.videoGrid) && project.videoGrid.length > 0) ||
+        project.layout === "grid-2" ||
+        project.gridCols === 2 ||
+        (Array.isArray(project.tags) && project.tags.some((t) => /graphic/i.test(t)));
+      const isSingleItem = visibleItems.length === 1;
+
+      const mediaGridClass = [
+        "grid-project-media",
+        isSquareProject ? "is-square" : "",
+        isSingleItem && !isSquareProject ? "is-single" : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+
+      const tilesHtml = visibleItems
+        .map((url, mediaIdx) => {
+          const isVideo = url.endsWith(".mp4") || url.endsWith(".webm");
+          const dims = modalMediaDimensions[url];
+          const ratio = dims && dims[1] > 0 ? dims[0] / dims[1] : 1.6;
+          const isExtremeAspect = isSingleItem || ratio > 2.4 || ratio < 0.7;
+          const dimAttrs = getMediaDimensionAttrs(url);
+          const frameClass = [
+            "grid-media-frame",
+            isVideo ? "is-video-frame" : "",
+            isExtremeAspect ? "is-contain" : "",
+          ]
+            .filter(Boolean)
+            .join(" ");
+
+          const mediaHtml = isVideo
+            ? `<video src="${url}" ${dimAttrs} loop muted playsinline preload="metadata"></video>`
+            : `<img src="${url}" ${dimAttrs} class="is-loading" alt="${project.title} - ${mediaIdx + 1}" loading="lazy" decoding="async">`;
+
+          return `
+            <button type="button" class="grid-media-tile" data-open-project="${idx}" aria-label="Open ${project.title} details">
+              <span class="${frameClass}">
+                ${mediaHtml}
+              </span>
+            </button>
+          `;
+        })
+        .join("");
+
+      const showMoreRowHtml = hasMore
+        ? `
+          <div class="grid-project-footer">
+            <button type="button" class="grid-show-more-btn" data-open-project="${idx}">
+              <span>Show more</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+          </div>
+        `
+        : "";
+
+      return `
+        <section class="grid-project-section" data-project-index="${idx}">
+          <header class="grid-project-header">
+            <div class="grid-project-title-wrap">
+              <span class="grid-project-num">${numText}</span>
+              <h3 class="grid-project-title" data-open-project="${idx}">${project.title}</h3>
+            </div>
+            ${tagText ? `<div class="grid-project-meta"><span class="grid-project-tag">${tagText}</span></div>` : ""}
+          </header>
+          <div class="${mediaGridClass}">
+            ${tilesHtml}
+          </div>
+          ${showMoreRowHtml}
+        </section>
+      `;
+    })
+    .join("");
+
+  initGridViewMedia();
+}
+
+if (gridViewContainer) {
+  gridViewContainer.addEventListener("click", (e) => {
+    const trigger = e.target.closest("[data-open-project]");
+    if (!trigger) return;
+    const targetIdx = parseInt(trigger.dataset.openProject, 10);
+    if (!isNaN(targetIdx)) {
+      openProjectModal(targetIdx);
     }
   });
+}
+
+function setBackgroundMediaPaused(paused) {
+  if (paused) {
+    if (track) {
+      track.querySelectorAll("video").forEach((video) => video.pause());
+    }
+    if (gridViewContainer) {
+      gridViewContainer.querySelectorAll("video").forEach((video) => video.pause());
+    }
+    return;
+  }
+
+  if (currentView === "grid") {
+    initGridViewMedia();
+  } else if (track) {
+    track.querySelectorAll("video").forEach((video) => {
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {});
+      }
+    });
+  }
 }
 
 // Cập nhật nội dung hiển thị trong modal theo index dự án

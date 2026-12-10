@@ -303,7 +303,10 @@ img[src*="Logo.svg"] {
 }
 
 /* ==========================================================================
-   GRID VIEW MODE (DẠNG LƯỚI CHO TOÀN BỘ SECTION PROJECT CARD)
+   GRID VIEW MODE (DẠNG LƯỚI THEO TỪNG PROJECT)
+   - Hàng 1: Tên project
+   - Hàng 2: Ảnh projects dạng cột, chia 2 cột × tối đa 3 hàng (6 ảnh)
+   - Hàng 3: Nút "Show more" (chỉ xuất hiện nếu dự án có > 6 ảnh) -> mở popup
    ========================================================================== */
 .hero.is-grid-view .about-card {
   display: none !important;
@@ -312,7 +315,8 @@ img[src*="Logo.svg"] {
 .hero.is-grid-view .class-2,
 .hero.is-grid-view .showcase {
   height: 100%;
-  overflow: visible;
+  min-height: 0;
+  overflow: hidden;
   align-items: stretch;
 }
 
@@ -325,7 +329,7 @@ img[src*="Logo.svg"] {
   mask-image: none !important;
   -webkit-mask-image: none !important;
   cursor: default !important;
-  padding: 6px 12px 36px 6px;
+  padding: 6px 12px 36px 4px;
   scroll-behavior: smooth;
   overscroll-behavior: contain;
 }
@@ -348,59 +352,217 @@ img[src*="Logo.svg"] {
 }
 
 .hero.is-grid-view .project-track {
-  position: static !important;
-  width: 100% !important;
-  height: auto !important;
-  display: grid !important;
-  grid-template-columns: repeat(2, 1fr) !important;
-  gap: 22px !important;
-  will-change: auto;
+  display: none !important;
+}
+
+.project-grid-view {
+  display: none;
+}
+
+.hero.is-grid-view .project-grid-view {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
   padding-bottom: 24px;
 }
 
-/* 3 Cột trên màn hình rộng */
-@media (min-width: 1360px) {
-  .hero.is-grid-view .project-track {
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: 22px !important;
-  }
+/* Each Project Block inside Grid View */
+.grid-project-section {
+  background: rgba(255, 255, 255, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 28px;
+  padding: 20px 22px 22px;
+  box-shadow: 0 12px 32px -12px rgba(35, 55, 95, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-/* 2 Cột trên màn hình desktop & laptop tiêu chuẩn */
-@media (max-width: 1359px) and (min-width: 681px) {
-  .hero.is-grid-view .project-track {
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 18px !important;
-  }
+/* Row 1: Project Name */
+.grid-project-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 2px;
 }
 
-/* 1 Cột trên màn hình nhỏ / mobile */
-@media (max-width: 680px) {
-  .hero.is-grid-view .project-track {
-    grid-template-columns: 1fr !important;
-    gap: 16px !important;
-  }
+.grid-project-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
 }
 
-.hero.is-grid-view .project-card {
-  position: relative !important;
-  top: auto !important;
-  left: auto !important;
-  transform: none !important;
-  opacity: 1 !important;
-  filter: none !important;
-  z-index: 1 !important;
-  width: 100% !important;
-  height: auto !important;
-  margin: 0 !important;
-  cursor: pointer !important;
-  pointer-events: auto !important;
-  transition: transform 0.28s ease, box-shadow 0.28s ease !important;
+.grid-project-num {
+  font: 700 12px/1 var(--font-main);
+  color: var(--blue);
+  letter-spacing: 0.08em;
+  flex-shrink: 0;
 }
 
-.hero.is-grid-view .project-card:hover {
-  transform: translateY(-4px) !important;
-  box-shadow: 0 20px 42px -8px rgba(45, 30, 20, 0.18), 0 8px 20px rgba(45, 30, 20, 0.08) !important;
+.grid-project-title {
+  margin: 0;
+  font: 700 clamp(17px, 1.55vw, 22px)/1.2 var(--font-main);
+  color: #1e1917;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.grid-project-title:hover {
+  color: var(--blue);
+}
+
+.grid-project-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.grid-project-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #f0f4fc;
+  border: 1px solid rgba(63, 114, 255, 0.16);
+  color: #2d55b8;
+  font: 600 10.5px/1 var(--font-main);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+/* Row 2: Project Images — 2 Columns × up to 3 Rows (max 6 items) */
+.grid-project-media {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+}
+
+/* Outer Parent Frame (White Background + Padding + Radius) */
+.grid-media-tile {
+  position: relative;
+  width: 100%;
+  padding: 10px;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 1px solid rgba(35, 55, 95, 0.08);
+  box-shadow: 0 10px 26px -8px rgba(35, 55, 95, 0.12),
+    0 2px 8px -2px rgba(35, 55, 95, 0.05);
+  cursor: pointer;
+  display: block;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.grid-media-tile:hover {
+  transform: translateY(-3px);
+  border-color: rgba(63, 114, 255, 0.35);
+  box-shadow: 0 16px 34px -8px rgba(35, 55, 95, 0.18),
+    0 4px 12px -2px rgba(63, 114, 255, 0.1);
+}
+
+/* Inner Image Frame (Concentric Radius: 22px - 10px = 12px) */
+.grid-media-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f0f4fc;
+}
+
+.grid-project-media.is-square .grid-media-frame {
+  aspect-ratio: 1 / 1;
+}
+
+.grid-project-media.is-single .grid-media-frame {
+  aspect-ratio: 1 / 1;
+}
+
+.grid-media-frame.is-video-frame {
+  background: #0f172a;
+}
+
+.grid-media-frame img,
+.grid-media-frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 0.35s ease;
+  user-select: none;
+  pointer-events: none;
+}
+
+.grid-media-frame.is-contain img,
+.grid-media-frame.is-contain video {
+  object-fit: contain;
+}
+
+.grid-media-tile:hover .grid-media-frame img,
+.grid-media-tile:hover .grid-media-frame video {
+  transform: scale(1.03);
+}
+
+.grid-media-frame img.is-loading {
+  background: rgba(63, 114, 255, 0.08);
+}
+
+/* Row 3: Show more (only rendered when project has > 6 items) */
+.grid-project-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 2px;
+}
+
+.grid-show-more-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(30, 25, 23, 0.12);
+  background: #1e1917;
+  color: #ffffff;
+  font: 600 12.5px/1 var(--font-main);
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.grid-show-more-btn:hover {
+  background: var(--blue);
+  border-color: var(--blue);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px -4px rgba(63, 114, 255, 0.42);
+}
+
+.grid-show-more-btn:active {
+  transform: translateY(0);
+}
+
+.grid-show-more-btn svg {
+  transition: transform 0.2s ease;
+}
+
+.grid-show-more-btn:hover svg {
+  transform: translateX(2px);
 }
 
 .pill-dot-icon {
@@ -1769,6 +1931,47 @@ h1 {
     display: flex !important;
     flex-direction: column !important;
     gap: 20px !important;
+  }
+
+  .hero.is-grid-view .project-track {
+    display: none !important;
+  }
+
+  .hero.is-grid-view .carousel-viewport {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  .hero.is-grid-view .project-grid-view {
+    gap: 18px;
+    padding-bottom: 8px;
+  }
+
+  .grid-project-section {
+    padding: 16px 14px 18px;
+    border-radius: 22px;
+    gap: 12px;
+  }
+
+  .grid-project-media {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .grid-media-tile {
+    padding: 6px;
+    border-radius: 16px;
+  }
+
+  .grid-media-frame {
+    border-radius: 10px;
+  }
+
+  .grid-show-more-btn {
+    width: 100%;
+    padding: 10px 18px;
   }
 
   .project-card {
